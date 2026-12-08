@@ -9,10 +9,10 @@
 
 Le problème est formalisé comme une tâche d'**apprentissage spatial non supervisé (clustering / typologie multicritère)**, articulée avec une **évaluation multicritère experte (AHP — Analytic Hierarchy Process)**.
 
-* **Type de tâche :** partitionnement non supervisé de mailles en types de risque, puis classement ordinal des types en priorités P1 à P5. Il ne s'agit ni d'une prédiction d'événements observés, ni d'une détection d'objets, ni d'une segmentation d'images : les entrées sont des attributs tabulaires dérivés de couches raster et vectorielles.
+* **Type de tâche :** partitionnement non supervisé de mailles en types de risque, puis classement ordinal des types en priorités P1 à P4. Il ne s'agit ni d'une prédiction d'événements observés, ni d'une détection d'objets, ni d'une segmentation d'images : les entrées sont des attributs tabulaires dérivés de couches raster et vectorielles.
 * **Modèles retenus :**
-  * **Baseline :** K-Means ($k = 5$).
-  * **Modèle principal :** GMM — Gaussian Mixture Model ($k = 5$, covariance pleine *full*).
+  * **Baseline :** K-Means ($k = 4$).
+  * **Modèle principal :** GMM — Gaussian Mixture Model ($k = 4$, covariance pleine *full*).
 * **Support géographique :** maille régulière carrée de 100 m × 100 m (1 ha).
 * **Volumétrie :** 2 020 705 mailles couvrant la région Casablanca-Settat. L'analyse communale porte sur 153 communes.
 * **Rôle de l'AHP :** (1) pondérer les variables avant le clustering (chaque variable est multipliée par $\sqrt{w_i}$), (2) ordonner les clusters en priorités (score AHP moyen décroissant), (3) fournir la référence d'évaluation supervisée.
@@ -25,8 +25,8 @@ Le problème est formalisé comme une tâche d'**apprentissage spatial non super
 |---|---|---|---|
 | **`score_ahp`** | Continu $\in [0, 1]$ | AHP, $Y = \sum w_i X_i$ | Score synthétique de risque d'inondation (référence d'expert). |
 | **`classe_ahp`** | Ordinal $\in \{1,\dots,5\}$ | Discrétisation du score AHP | 1 = très faible … 5 = très élevé. |
-| **`cluster_id`** | Catégoriel, $k = 5$ par modèle | K-Means (id 1 à 5), GMM (id 6 à 10) | Type de risque découvert par les données. |
-| **`priorite`** | Ordinal $\in \{1,\dots,5\}$ | Rang du cluster par score AHP moyen | **1 = plus urgent** (attention : l'échelle est inverse de `classe_ahp`). |
+| **`cluster_id`** | Catégoriel, $k = 4$ par modèle | K-Means (id 1 à 4), GMM (id 6 à 10) | Type de risque découvert par les données. |
+| **`priorite`** | Ordinal $\in \{1,\dots,4\}$ | Rang du cluster par score AHP moyen | **1 = plus urgent** (attention : l'échelle est inverse de `classe_ahp`). |
 | **`probabilite`** | Continu $\in [0, 1]$ | GMM : $P(C_k \mid \text{maille})$ ; K-Means : 1 | Certitude d'appartenance au cluster attribué. |
 | **`indice_priorite`, `rang_priorite`** | Continu / entier | Agrégation par commune | Priorisation des 153 communes (voir section 6). |
 
@@ -111,7 +111,7 @@ Aucun modèle pré-entraîné n'est réutilisé : K-Means et GMM sont entraîné
 
 * $k$ admissibles après filtres (stabilité ARI ≥ 0,70 et plus petit cluster ≥ 1 %) : 4, 5, 6.
 * Trois critères en coude (ICL, log-vraisemblance en validation, variance AHP expliquée $\eta^2$) votent tous pour 5.
-* À $k = 5$ : ARI de stabilité = 0,861, plus petit cluster = 2,4 % des mailles. `K_MANUEL = None`, donc le choix est automatique.
+* À $k = 4$ :`K_MANUEL = None`, donc le choix est automatique.
 
 ---
 
@@ -181,4 +181,4 @@ La couche est reliée à la table de métadonnées par la clé étrangère `(cal
 
 ## 8. Résumé
 
-Typologie non supervisée du risque d'inondation sur grille de 100 m, à partir de 12 attributs topo-hydrologiques, de surface et d'exposition pondérés par un AHP. Le modèle principal (GMM, $k = 5$) atteint un F1 macro de 0,447 et une exactitude de 0,854 sur un jeu de test spatialement séparé. Les clusters sont ordonnés en priorités P1 à P5 puis agrégés par commune. Le résultat mesure la cohérence avec la référence AHP ; la validation sur des inondations observées reste à faire.
+Typologie non supervisée du risque d'inondation sur grille de 100 m, à partir de 12 attributs topo-hydrologiques, de surface et d'exposition pondérés par un AHP. Le modèle principal (GMM, $k = 4$) atteint un F1 macro de 0,447 et une exactitude de 0,854 sur un jeu de test spatialement séparé. Les clusters sont ordonnés en priorités P1 à P5 puis agrégés par commune. Le résultat mesure la cohérence avec la référence AHP ; la validation sur des inondations observées reste à faire.
