@@ -94,10 +94,10 @@ REM  Arguments : fichier  couche_source  table_cible  type_geometrie
 REM  Le type doit correspondre a celui declare dans schema_postgis.sql.
 REM  commune en premier (cles etrangeres).
 call :importer "%DATA_DIR%\communes_casablanca_settat_clean.gpkg"         commune        commune                 MULTIPOLYGON
-call :importer "%DATA_DIR%\maille_250m_casablanca_settat.gpkg"           maille         maille                  POLYGON
+call :importer_maille "%ROOT%\donnees_traitees\mailles\mailles_100m.gpkg"
 call :importer "%DATA_DIR%\bati_casablanca_settat_clean.gpkg"             bati           bati                    MULTIPOLYGON
 call :importer "%DATA_DIR%\routes_casablanca_settat_reprojete.gpkg"       routes         route                   MULTILINESTRING
-call :importer "%DATA_DIR%\oued_detaille_casablanca_settat_clean.gpkg"    oued_detaille  cours_eau               MULTILINESTRING
+call :importer "%DATA_DIR%\gis_osm_waterways_casablanca_settat_clean.gpkg" gis_osm_waterways_casablanca_settat_clean cours_eau MULTILINESTRING
 call :importer "%DATA_DIR%\occupation_sol_casablanca_settat_clean.gpkg"   landuse        occupation_sol          MULTIPOLYGON
 call :importer "%DATA_DIR%\equipements_poi_casablanca_settat_clean.gpkg"  poi_filtre     equipement_poi          POINT
 call :importer "%DATA_DIR%\infrastructures_secours_clean.gpkg"            poi_secours    infrastructure_secours  POINT
@@ -149,6 +149,25 @@ if errorlevel 1 (
     set /a NB_ERR+=1
 ) else (
     echo [OK] %~3
+)
+exit /b 0
+
+:importer_maille
+if not exist "%~1" echo [ABSENT] %~1 & set /a NB_ERR+=1 & exit /b 0
+echo.
+echo === maille : couche maille via maille_tmp, geometrie POLYGON ===
+ogr2ogr -f PostgreSQL "PG:host=%PGHOST% port=%PGPORT% dbname=%DB% user=%PGUSER%" "%~1" -sql "SELECT id, taille_m, commune_id, geom FROM maille" -nln maille_tmp -overwrite -lco GEOMETRY_NAME=geom -nlt POLYGON -a_srs EPSG:26191 -gt 65536 --config PG_USE_COPY YES
+if errorlevel 1 (
+    echo [ERREUR] maille_tmp
+    set /a NB_ERR+=1
+    exit /b 0
+)
+psql -h %PGHOST% -p %PGPORT% -U %PGUSER% -d %DB% -v ON_ERROR_STOP=1 -c "INSERT INTO maille (id, geom, taille_m, commune_id) SELECT id, geom, taille_m, commune_id FROM maille_tmp; DROP TABLE maille_tmp;"
+if errorlevel 1 (
+    echo [ERREUR] maille
+    set /a NB_ERR+=1
+) else (
+    echo [OK] maille
 )
 exit /b 0
 
