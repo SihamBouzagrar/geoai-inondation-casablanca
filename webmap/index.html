@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoAI Inondation Casablanca — WebMap MapLibre</title>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #0f172a; overflow: hidden; }
+    #map { position: absolute; inset: 0; }
+
+    .sidebar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 330px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18);
+      padding: 14px 16px;
+      z-index: 10;
+      border: 1px solid #e2e8f0;
+    }
+
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .header h1 { font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.25; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+      background: #dcfce7; color: #166534; white-space: nowrap;
+    }
+    .badge.err { background: #fee2e2; color: #991b1b; }
+
+    .section { border-top: 1px solid #e2e8f0; padding-top: 10px; margin-top: 10px; }
+    .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #64748b; margin-bottom: 8px; }
+
+    .controls-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    select, button {
+      font-family: inherit; font-size: 12px; border-radius: 6px; border: 1px solid #cbd5e1;
+      padding: 6px 8px; background: #fff; color: #0f172a;
+    }
+    select { flex: 1; }
+    button { cursor: pointer; font-weight: 600; background: #f8fafc; }
+    button:hover { background: #e2e8f0; }
+
+    .layer-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 0; font-size: 13px;
+    }
+    .layer-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+    .layer-count { font-size: 11px; color: #64748b; }
+
+    .opacity-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #475569; margin-top: 6px; }
+    .opacity-row input { flex: 1; }
+
+    .legend-grid { display: grid; grid-template-columns: 1fr; gap: 5px; font-size: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(15,23,42,0.2); flex-shrink: 0; }
+    .swatch.line { height: 3px; border: none; border-radius: 2px; }
+    .swatch.circle { border-radius: 50%; width: 12px; height: 12px; }
+
+    .ogc-links { font-size: 11px; color: #475569; display: flex; flex-wrap: wrap; gap: 6px; }
+    .ogc-links a { color: #0284c7; text-decoration: none; font-weight: 600; }
+    .ogc-links a:hover { text-decoration: underline; }
+
+    .maplibregl-popup-content {
+      font-family: inherit; font-size: 12px; padding: 10px 12px; border-radius: 8px; max-width: 290px;
+    }
+    .popup-title { font-weight: 700; font-size: 13px; color: #0f172a; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+    .popup-table { width: 100%; border-collapse: collapse; }
+    .popup-table td { padding: 2px 0; vertical-align: top; }
+    .popup-table td:first-child { color: #64748b; padding-right: 10px; }
+    .popup-table td:last-child { font-weight: 600; text-align: right; color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <aside class="sidebar">
+    <div class="header">
+      <h1>GeoAI Inondation<br/>Grand Casablanca</h1>
+      <span id="srv-badge" class="badge">Connexion...</span>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Navigation & Fond de carte</div>
+      <div class="controls-row">
+        <select id="commune-select">
+          <option value="">Zoomer sur une commune...</option>
+        </select>
+        <button id="btn-reset" title="Réinitialiser la vue">Reset</button>
+      </div>
+      <div class="controls-row">
+        <select id="basemap-select">
+          <option value="positron">Fond : Carto Positron (Clair)</option>
+          <option value="osm">Fond : OpenStreetMap</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Couches OGC (WFS / API Features & WMS)</div>
+      <div class="layer-item">
+        <label><input type="checkbox" id="chk-communes" checked /> Communes (Priorité)</label>
+        <span class="layer-count" id="cnt-communes">—</span>
+      </div>
+      <div class="layer-item">
+        <label><input type="checkbox" id="chk-gmm" checked /> Zones Risque GMM</label>
+        <span class="layer-count" id="cnt-gmm">—</span>
+      </div>
+      <div class="layer-item">
+        <label><input type="checkbox" id="chk-ahp" /> Zones Risque AHP</label>
+        <span class="layer-count" id="cnt-ahp">—</span>
+      </div>
+      <div class="layer-item">
+        <label><input type="checkbox" id="chk-oueds" checked /> Réseau Hydrographique</label>
+        <span class="layer-count" id="cnt-oueds">—</span>
+      </div>
+      <div class="layer-item">
+        <label><input type="checkbox" id="chk-secours" checked /> Infrastructures Secours</label>
+        <span class="layer-count" id="cnt-secours">—</span>
+      </div>
+      <div class="layer-item">
+        <label><input type="checkbox" id="chk-wms" /> Overlay WMS (GetMap PNG)</label>
+        <span class="layer-count">WMS 1.3</span>
+      </div>
+      <div class="opacity-row">
+        <span>Opacité :</span>
+        <input type="range" id="opacity-slider" min="0.1" max="1" step="0.05" value="0.7" />
+        <span id="opacity-val">70%</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Légende</div>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="swatch" style="background:#b91c1c"></span> Priorité 1 / Risque Très élevé</div>
+        <div class="legend-item"><span class="swatch" style="background:#ea580c"></span> Priorité 2 / Risque Élevé</div>
+        <div class="legend-item"><span class="swatch" style="background:#eab308"></span> Priorité 3 / Risque Modéré</div>
+        <div class="legend-item"><span class="swatch" style="background:#22c55e"></span> Priorité 4 / Risque Faible</div>
+        <div class="legend-item"><span class="swatch" style="background:#0284c7"></span> Priorité 5 / Risque Très faible</div>
+        <div class="legend-item"><span class="swatch line" style="background:#0ea5e9"></span> Cours d'eau (Oueds)</div>
+        <div class="legend-item"><span class="swatch circle" style="background:#dc2626"></span> Infrastructure de secours</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Flux OGC exposés</div>
+      <div class="ogc-links">
+        <a href="/collections" target="_blank">OGC API (/collections)</a> ·
+        <a href="/wfs?service=WFS&request=GetCapabilities" target="_blank">WFS Capabilities</a> ·
+        <a href="/wms?service=WMS&request=GetCapabilities" target="_blank">WMS Capabilities</a>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const API_BASE = window.location.origin.startsWith("http") ? window.location.origin : "http://127.0.0.1:9000";
+    const INITIAL_CENTER = [-7.61, 33.57];
+    const INITIAL_ZOOM = 10.2;
+
+    const BASEMAPS = {
+      positron: {
+        tiles: ["https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"],
+        attribution: "© OpenStreetMap © CARTO"
+      },
+      osm: {
+        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+        attribution: "© OpenStreetMap contributors"
+      }
+    };
+
+    const map = new maplibregl.Map({
+      container: "map",
+      center: INITIAL_CENTER,
+      zoom: INITIAL_ZOOM,
+      style: {
+        version: 8,
+        sources: {
+          basemap: {
+            type: "raster",
+            tiles: BASEMAPS.positron.tiles,
+            tileSize: 256,
+            attribution: BASEMAPS.positron.attribution
+          }
+        },
+        layers: [{ id: "basemap-layer", type: "raster", source: "basemap" }]
+      }
+    });
+
+    map.addControl(new maplibregl.NavigationControl(), "top-right");
+    map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-right");
+
+    const PRIORITY_MATCH = [
+      "match", ["to-number", ["get", "priorite_cluster"]],
+      1, "#b91c1c", 2, "#ea580c", 3, "#eab308", 4, "#22c55e", 5, "#0284c7", "#94a3b8"
+    ];
+    const GMM_MATCH = [
+      "match", ["to-number", ["get", "gmm_priorite"]],
+      1, "#b91c1c", 2, "#ea580c", 3, "#eab308", 4, "#22c55e", 5, "#0284c7", "#94a3b8"
+    ];
+    const AHP_MATCH = [
+      "match", ["to-number", ["get", "classe_ahp"]],
+      1, "#0284c7", 2, "#22c55e", 3, "#eab308", 4, "#ea580c", 5, "#b91c1c", "#94a3b8"
+    ];
+
+    function fmtNum(v, dec = 2) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      return Number(v).toLocaleString("fr-FR", { maximumFractionDigits: dec });
+    }
+
+    function featureBbox(feature) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const walk = (coords) => {
+        if (typeof coords[0] === "number") {
+          minX = Math.min(minX, coords[0]); minY = Math.min(minY, coords[1]);
+          maxX = Math.max(maxX, coords[0]); maxY = Math.max(maxY, coords[1]);
+        } else {
+          coords.forEach(walk);
+        }
+      };
+      walk(feature.geometry.coordinates);
+      return [[minX, minY], [maxX, maxY]];
+    }
+
+    async function initData() {
+      const badge = document.getElementById("srv-badge");
+      try {
+        const res = await fetch(`${API_BASE}/collections`);
+        if (!res.ok) throw new Error("Service indisponible");
+        const meta = await res.json();
+        badge.textContent = "OGC Actif";
+        badge.classList.remove("err");
+
+        const counts = Object.fromEntries(meta.collections.map(c => [c.id, c.itemCount]));
+        document.getElementById("cnt-communes").textContent = counts.commune_metropolitaine_100k ?? "—";
+        document.getElementById("cnt-gmm").textContent = counts.zones_gmm_metropolitaine_100k ?? "—";
+        document.getElementById("cnt-ahp").textContent = counts.zones_ahp_metropolitaine_100k ?? "—";
+        document.getElementById("cnt-oueds").textContent = counts.cours_eau_metropolitaine_100k ?? "—";
+        document.getElementById("cnt-secours").textContent = counts.infrastructures_secours ?? "—";
+
+        // Populate commune selector
+        const commRes = await fetch(`${API_BASE}/collections/commune_metropolitaine_100k/items`);
+        const commGeo = await commRes.json();
+        const sel = document.getElementById("commune-select");
+        const commBounds = {};
+        commGeo.features
+          .slice()
+          .sort((a, b) => (a.properties.nom || "").localeCompare(b.properties.nom || ""))
+          .forEach(f => {
+            const nom = f.properties.nom || `Commune ${f.properties.id}`;
+            commBounds[nom] = featureBbox(f);
+            const opt = document.createElement("option");
+            opt.value = nom;
+            opt.textContent = nom;
+            sel.appendChild(opt);
+          });
+        sel.addEventListener("change", () => {
+          if (sel.value && commBounds[sel.value]) {
+            map.fitBounds(commBounds[sel.value], { padding: 40, duration: 700 });
+          }
+        });
+      } catch (e) {
+        badge.textContent = "Hors ligne";
+        badge.classList.add("err");
+      }
+    }
+
+    map.on("load", () => {
+      // Vector sources (OGC API Features / WFS GeoJSON)
+      map.addSource("communes", { type: "geojson", data: `${API_BASE}/collections/commune_metropolitaine_100k/items` });
+      map.addSource("zones-gmm", { type: "geojson", data: `${API_BASE}/collections/zones_gmm_metropolitaine_100k/items` });
+      map.addSource("zones-ahp", { type: "geojson", data: `${API_BASE}/collections/zones_ahp_metropolitaine_100k/items` });
+      map.addSource("oueds", { type: "geojson", data: `${API_BASE}/collections/cours_eau_metropolitaine_100k/items` });
+      map.addSource("secours", { type: "geojson", data: `${API_BASE}/collections/infrastructures_secours/items` });
+
+      // WMS Raster source
+      map.addSource("wms-gmm", {
+        type: "raster",
+        tiles: [`${API_BASE}/wms?service=WMS&request=GetMap&layers=zones_gmm_metropolitaine_100k&bbox={bbox-epsg-3857}&width=256&height=256&srs=EPSG:3857`],
+        tileSize: 256
+      });
+
+      map.addLayer({
+        id: "communes-fill", type: "fill", source: "communes",
+        paint: { "fill-color": PRIORITY_MATCH, "fill-opacity": 0.45 }
+      });
+      map.addLayer({
+        id: "communes-line", type: "line", source: "communes",
+        paint: { "line-color": "#334155", "line-width": 1.1 }
+      });
+
+      map.addLayer({
+        id: "zones-gmm-fill", type: "fill", source: "zones-gmm",
+        paint: { "fill-color": GMM_MATCH, "fill-opacity": 0.7 }
+      });
+
+      map.addLayer({
+        id: "zones-ahp-fill", type: "fill", source: "zones-ahp",
+        layout: { visibility: "none" },
+        paint: { "fill-color": AHP_MATCH, "fill-opacity": 0.7 }
+      });
+
+      map.addLayer({
+        id: "wms-gmm-layer", type: "raster", source: "wms-gmm",
+        layout: { visibility: "none" },
+        paint: { "raster-opacity": 0.7 }
+      });
+
+      map.addLayer({
+        id: "oueds-line", type: "line", source: "oueds",
+        paint: { "line-color": "#0ea5e9", "line-width": 1.8 }
+      });
+
+      map.addLayer({
+        id: "secours-pts", type: "circle", source: "secours",
+        paint: {
+          "circle-radius": 5.5,
+          "circle-color": "#dc2626",
+          "circle-stroke-width": 1.5,
+          "circle-stroke-color": "#ffffff"
+        }
+      });
+
+      initData();
+
+      // Layer toggles
+      const bindToggle = (chkId, layerIds) => {
+        document.getElementById(chkId).addEventListener("change", (e) => {
+          const vis = e.target.checked ? "visible" : "none";
+          layerIds.forEach(id => map.setLayoutProperty(id, "visibility", vis));
+        });
+      };
+      bindToggle("chk-communes", ["communes-fill", "communes-line"]);
+      bindToggle("chk-gmm", ["zones-gmm-fill"]);
+      bindToggle("chk-ahp", ["zones-ahp-fill"]);
+      bindToggle("chk-oueds", ["oueds-line"]);
+      bindToggle("chk-secours", ["secours-pts"]);
+      bindToggle("chk-wms", ["wms-gmm-layer"]);
+
+      // Opacity control
+      const slider = document.getElementById("opacity-slider");
+      const opVal = document.getElementById("opacity-val");
+      slider.addEventListener("input", () => {
+        const v = parseFloat(slider.value);
+        opVal.textContent = `${Math.round(v * 100)}%`;
+        map.setPaintProperty("communes-fill", "fill-opacity", v * 0.65);
+        map.setPaintProperty("zones-gmm-fill", "fill-opacity", v);
+        map.setPaintProperty("zones-ahp-fill", "fill-opacity", v);
+        map.setPaintProperty("wms-gmm-layer", "raster-opacity", v);
+      });
+
+      // Reset view
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        document.getElementById("commune-select").value = "";
+        map.flyTo({ center: INITIAL_CENTER, zoom: INITIAL_ZOOM, duration: 700 });
+      });
+
+      // Basemap switcher
+      document.getElementById("basemap-select").addEventListener("change", (e) => {
+        const bm = BASEMAPS[e.target.value];
+        map.getSource("basemap").setTiles(bm.tiles);
+      });
+
+      // Interactive popups
+      const interactiveLayers = ["secours-pts", "zones-gmm-fill", "zones-ahp-fill", "communes-fill"];
+      interactiveLayers.forEach(lid => {
+        map.on("mouseenter", lid, () => { map.getCanvas().style.cursor = "pointer"; });
+        map.on("mouseleave", lid, () => { map.getCanvas().style.cursor = ""; });
+      });
+
+      map.on("click", (e) => {
+        const feats = map.queryRenderedFeatures(e.point, { layers: interactiveLayers });
+        if (!feats.length) return;
+        const f = feats[0];
+        const p = f.properties;
+        let html = "";
+
+        if (f.layer.id === "secours-pts") {
+          html = `<div class="popup-title">Infrastructure de Secours</div>
+            <table class="popup-table">
+              <tr><td>Nom</td><td>${p.name || p.nom || "—"}</td></tr>
+              <tr><td>Type</td><td>${p.fclass || p.type || "—"}</td></tr>
+            </table>`;
+        } else if (f.layer.id === "zones-gmm-fill") {
+          html = `<div class="popup-title">Zone Risque GMM</div>
+            <table class="popup-table">
+              <tr><td>Commune</td><td>${p.commune || "—"}</td></tr>
+              <tr><td>Priorité GMM</td><td>${p.gmm_priorite ?? "—"} (${p.gmm_libelle || "—"})</td></tr>
+              <tr><td>Score AHP moy.</td><td>${fmtNum(p.score_ahp_moyen, 3)}</td></tr>
+              <tr><td>Surface</td><td>${fmtNum(p.surface_ha, 2)} ha</td></tr>
+            </table>`;
+        } else if (f.layer.id === "zones-ahp-fill") {
+          html = `<div class="popup-title">Zone Risque AHP</div>
+            <table class="popup-table">
+              <tr><td>Commune</td><td>${p.commune || "—"}</td></tr>
+              <tr><td>Classe AHP</td><td>${p.classe_ahp ?? "—"} / 5</td></tr>
+              <tr><td>Score AHP moy.</td><td>${fmtNum(p.score_ahp_moyen, 3)}</td></tr>
+              <tr><td>Surface</td><td>${fmtNum(p.surface_ha, 2)} ha</td></tr>
+            </table>`;
+        } else {
+          html = `<div class="popup-title">${p.nom || "Commune"}</div>
+            <table class="popup-table">
+              <tr><td>Rang priorité</td><td>#${p.rang_priorite ?? "—"}</td></tr>
+              <tr><td>Priorité cluster</td><td>${p.priorite_cluster ?? "—"}</td></tr>
+              <tr><td>Score moyen</td><td>${fmtNum(p.score_moyen, 3)}</td></tr>
+              <tr><td>Zones élevées</td><td>${fmtNum(p.pct_zones_elevees, 1)} %</td></tr>
+              <tr><td>Bâti exposé</td><td>${fmtNum(p.bati_expose_p1_p2_m2, 0)} m²</td></tr>
+              <tr><td>Action</td><td>${p.recommandation || "—"}</td></tr>
+            </table>`;
+        }
+
+        new maplibregl.Popup().setLngLat(e.lngLat).setHTML(html).addTo(map);
+      });
+    });
+  </script>
+</body>
+</html>

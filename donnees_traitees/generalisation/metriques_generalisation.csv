@@ -1,0 +1,13 @@
+﻿couche,echelle,methode,tolerance_m,seuil_min_area_m2,entites_avant,entites_apres,sommets_avant,sommets_apres,reduction_sommets_pct,ecart_surface_ou_longueur_pct,ecart_entite_moyen_pct,ecart_entite_max_pct,perte_filtre_pct,chevauchement_m2,validite_topologique_pct,duree_s
+commune,locale_25k,coverage_simplify,5.0,0.0,153,153,24963,23461,6.02,0.0,0.0,0.007,0.0,0.0,100.0,0.219
+commune,metropolitaine_100k,coverage_simplify,35.0,0.0,153,153,24963,16826,32.6,0.0,0.005,0.393,0.0,-0.0,100.0,0.17
+commune,regionale_250k,coverage_simplify,150.0,0.0,153,153,24963,10577,57.63,0.002,0.116,8.334,0.0,0.0,100.0,0.147
+zones_gmm,locale_25k,coverage_simplify,10.0,0.0,11437,11437,164209,132493,19.31,0.0,0.0,0.0,0.0,0.0,100.0,6.175
+zones_gmm,metropolitaine_100k,coverage_simplify,80.0,0.0,5504,5504,126646,65389,48.37,0.016,6.057,75.0,0.0,0.0,100.0,2.741
+zones_ahp,locale_25k,coverage_simplify,10.0,0.0,8361,8361,138102,109407,20.78,0.0,0.0,0.0,0.0,0.0,100.0,10.206
+zones_ahp,metropolitaine_100k,coverage_simplify,80.0,0.0,3550,3550,96763,48553,49.82,0.019,3.836,50.0,0.0,0.0,100.0,2.819
+occupation_sol,metropolitaine_100k,simplify_preserve_topology,30.0,2500.0,11810,5424,323320,125084,61.31,0.043,8.331,119.845,0.167,,100.0,7.274
+occupation_sol,regionale_250k,simplify_preserve_topology,100.0,10000.0,11810,3899,323320,60194,81.38,0.267,20.582,99.808,0.224,,100.0,6.961
+cours_eau,locale_25k,simplify_preserve_topology,5.0,0.0,1449,1449,26315,15514,41.05,0.151,0.14,13.548,0.0,,100.0,0.053
+cours_eau,metropolitaine_100k,simplify_preserve_topology,25.0,0.0,1449,1449,26315,7854,70.15,1.406,0.698,24.321,0.0,,100.0,0.05
+cours_eau,regionale_250k,simplify_preserve_topology,75.0,0.0,1449,1449,26315,5013,80.95,3.692,1.516,66.063,0.0,,100.0,0.044

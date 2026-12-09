@@ -1,0 +1,21 @@
+services:
+  pg_featureserv:
+    image: pramsey/pg_featureserv:latest
+    container_name: geoai_pg_featureserv
+    ports:
+      - "9001:9000"
+    environment:
+      DATABASE_URL: "postgres://postgres:${PGPASSWORD:-postgres}@host.docker.internal:5432/geoai_casablanca?sslmode=disable"
+      PGFS_CORSORIGINS: "*"
+
+  geoserver:
+    image: docker.osgeo.org/geoserver:2.25.2
+    container_name: geoai_geoserver
+    ports:
+      - "8080:8080"
+    environment:
+      GEOSERVER_ADMIN_USER: admin
+      GEOSERVER_ADMIN_PASSWORD: ${GEOSERVER_ADMIN_PASSWORD:-geoserver}
+      CORS_ENABLED: "true"
+    volumes:
+      - ../donnees_traitees:/opt/geoserver_data/data/geoai_data
