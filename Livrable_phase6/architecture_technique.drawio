@@ -1,0 +1,169 @@
+<mxfile host="Electron" agent="Antigravity">
+  <diagram id="geoai-arch-01" name="Architecture GeoAI Inondation">
+    <mxGraphModel dx="1692" dy="867" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=18;fontStyle=1;fontColor=#0f172a;" value="Architecture Technique — GeoAI Risque d&#39;Inondation (Casablanca-Settat) | EPSG:26191 -&gt; EPSG:4326" vertex="1">
+          <mxGeometry height="35" width="1160" x="220" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="grp1" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontStyle=1;fontSize=13;startSize=30;rounded=1;" value="1. SOURCES DE DONNÉES BRUTES" vertex="1">
+          <mxGeometry height="780" width="280" x="30" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" parent="grp1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#475569;fontSize=12;" value="DEM Grand Casablanca 30m&#xa;(GeoTIFF)&#xa;Pente, HAND, TWI, Flux, Dépression" vertex="1">
+          <mxGeometry height="90" width="230" x="25" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" parent="grp1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#475569;fontSize=12;" value="OpenStreetMap / Overpass&#xa;Bâti (84 962), Routes, POI,&#xa;Secours (50 pts)" vertex="1">
+          <mxGeometry height="90" width="230" x="25" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" parent="grp1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#475569;fontSize=12;" value="Hydrographie CartoMaroc&#xa;Oueds, Bassins, Lacs &amp; Dayas&#xa;(GeoPackage)" vertex="1">
+          <mxGeometry height="90" width="230" x="25" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" parent="grp1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#475569;fontSize=12;" value="HCP — RGPH 2024&#xa;Population légale par commune&#xa;(.xlsx)" vertex="1">
+          <mxGeometry height="90" width="230" x="25" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="s_note" parent="grp1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#94a3b8;fontSize=11;fontStyle=2;" value="Emprise : 153 communes&#xa;Grille : 2 020 705 mailles (100m)&#xa;CRS : EPSG:26191" vertex="1">
+          <mxGeometry height="80" width="230" x="25" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="grp2" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontStyle=1;fontSize=13;startSize=30;rounded=1;" value="2. PIPELINE PYTHON : GEO-AI &amp; QUALITÉ" vertex="1">
+          <mxGeometry height="780" width="330" x="360" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" parent="grp2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;fontSize=11;" value="Phases 1–3 : Acquisition &amp; Nettoyage&#xa;01_acquisition_donnees.ipynb&#xa;02_decoupage_donneesOSM.ipynb&#xa;03_nettoyage_geometries_pretraitement.ipynb" vertex="1">
+          <mxGeometry height="95" width="280" x="50" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" parent="grp2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;fontSize=11;" value="Phase 4a : Mailles 100m &amp; Normalisation&#xa;04_mailles_calculs_pretraitement.ipynb&#xa;04_normalisation_mailles.ipynb&#xa;(12 critères normalisés [0, 1])" vertex="1">
+          <mxGeometry height="95" width="280" x="50" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" parent="grp2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bfdbfe;strokeColor=#1d4ed8;fontSize=11;fontStyle=1;" value="Phase 4b : AHP Hiérarchique&#xa;04_ahp_inondation.ipynb&#xa;CR = 0.00498 &lt;= 0.10 | Classes 1..5&#xa;-&gt; score_risque.csv" vertex="1">
+          <mxGeometry height="95" width="280" x="40" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" parent="grp2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bfdbfe;strokeColor=#1d4ed8;fontSize=11;fontStyle=1;" value="Phase 4c : Clustering K-Means &amp; GMM&#xa;04_clustering_inondation.ipynb&#xa;k = 5 profils | 153 communes&#xa;-&gt; affectation_cluster.csv, priorite_commune.csv" vertex="1">
+          <mxGeometry height="95" width="280" x="25" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" parent="grp2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontStyle=1;" value="Phase 5 : Contrôle Qualité &amp; Nettoyage&#xa;05_controle_qualite.ipynb (IQR + Métier)&#xa;corriger_donnees.py (taux &gt;= 80%)&#xa;-&gt; rapport_qualite_v1.md / v2.md" vertex="1">
+          <mxGeometry height="100" width="280" x="25" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="grp2" source="p1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=2;" target="p2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="grp2" source="p2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=2;" target="p3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="grp2" source="p3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=2;" target="p4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="grp2" source="p4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d97706;strokeWidth=2;" target="p5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="grp2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="25" y="355" />
+            </Array>
+            <mxPoint x="-130" y="355" as="sourcePoint" />
+            <mxPoint x="25" y="150" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="grp3" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;fontStyle=1;fontSize=13;startSize=30;rounded=1;" value="3. BASE SPATIALE POSTGIS (geoai_casablanca)" vertex="1">
+          <mxGeometry height="780" width="380" x="740" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="db1" parent="grp3" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#d1fae5;strokeColor=#047857;fontSize=11;" value="Schéma &amp; Import Initial&#xa;Livrable_phase3/import_postgis.bat (schema_postgis.sql)&#xa;06_import_resultats_csv.py&#xa;(commune, maille, bati, score_risque, affectation_cluster)" vertex="1">
+          <mxGeometry height="115" width="330" x="25" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="db3" parent="grp3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#059669;fontSize=11;" value="Q1 — Généralisation Multi-Échelle &amp; Agrégation&#xa;06_generalisation_agregation.ipynb / .sql&#xa;• pub_commune_25k (5m) / 100k (35m) / 250k (150m)&#xa;• pub_maille_500m, pub_zones_gmm_100k, pub_zone_secours&#xa;-&gt; donnees_traitees/generalisation/carto_multi_echelle.gpkg" vertex="1">
+          <mxGeometry height="120" width="330" x="50" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="db4" parent="grp3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#047857;fontSize=11;fontStyle=1;" value="Q4 — Recommandations Priorisées (R1–R5)&#xa;06_recommandations.py + 06_recommandations.sql&#xa;• Tables reco_zone, reco_point, reco_ligne&#xa;• Export GeoJSON EPSG:4326 -&gt; donnees_traitees/recommandations/&#xa;• Génération Livrable_phase6/note_recommandations.md" vertex="1">
+          <mxGeometry height="125" width="330" x="60" y="535" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="grp3" source="db3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#059669;strokeWidth=2;" target="db4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="grp4" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#faf5ff;strokeColor=#7c3aed;fontStyle=1;fontSize=13;startSize=30;rounded=1;" value="4. DIFFUSION OGC &amp; WEBMAP (Q3 &amp; Q4)" vertex="1">
+          <mxGeometry height="780" width="380" x="1250" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="w1" parent="grp4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;fontSize=11;fontStyle=1;" value="Mode A — Serveur Python OGC intégré&#xa;services/diffusion_ogc_server.py (port 9000)&#xa;WMS (GetMap/Capabilities), WFS (GetFeature),&#xa;OGC API Features (/collections)" vertex="1">
+          <mxGeometry height="110" width="330" x="25" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="w2" parent="grp4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7c3aed;fontSize=11;" value="Mode B — Stack Docker Compose&#xa;services/docker-compose.yml&#xa;• pg_featureserv (:9001) -&gt; PostGIS OGC API&#xa;• GeoServer 2.25.2 (:8080) -&gt; WMS / WFS" vertex="1">
+          <mxGeometry height="105" width="330" x="25" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="w3" parent="grp4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ddd6fe;strokeColor=#5b21b6;fontSize=11;fontStyle=1;" value="WebMap MapLibre GL v4.7.1&#xa;webmap/index.html (http://localhost:9000/)&#xa;• Zoom par commune, fonds OSM / OpenTopoMap&#xa;• Couches Communes, GMM, AHP, Oueds, Secours&#xa;• Légende dynamique, opacité, popups" vertex="1">
+          <mxGeometry height="130" width="330" x="70" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="w4" parent="grp4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;" value="Module Recommandations R1–R5&#xa;webmap/recommandations.js + .css&#xa;webmap/demo_recommandations.html&#xa;Panneau priorisé, filtres, couches reco_*" vertex="1">
+          <mxGeometry height="105" width="330" x="25" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="grp4" source="w1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7c3aed;strokeWidth=2;" target="w3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="370" />
+              <mxPoint x="190" y="370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IBck2I_T6vXZI3ckiIHK-3" edge="1" parent="grp4" source="w2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;innerLoopWaypoints=1;defaultLabelBackgroundColor=page;" target="w2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IBck2I_T6vXZI3ckiIHK-6" edge="1" parent="grp4" source="w2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;innerLoopWaypoints=1;defaultLabelBackgroundColor=page;" target="w2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="s1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=2;" target="p1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=2;" target="p1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="240" />
+              <mxPoint x="525" y="240" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="p5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#059669;strokeWidth=2;" target="db1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="780" y="690" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="db3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7c3aed;strokeWidth=2;" target="w1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1230" y="460" />
+              <mxPoint x="1230" y="195" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="db1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7c3aed;strokeWidth=2;dashed=1;" target="w2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="930" y="250" />
+              <mxPoint x="1400" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="db4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d97706;strokeWidth=2;" target="w4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=2;dashed=1;" target="db2">
+          <mxGeometry relative="1" x="0.1096" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="490" />
+            </Array>
+            <mxPoint x="130" y="490" as="sourcePoint" />
+            <mxPoint x="775" y="325" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="db2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#059669;fontSize=11;" value="Q2 — Enrichissement &amp; Jointures Spatiales&#xa;06_enrichissement_Q2.py + 06_jointures_spatiales.sql&#xa;• Appariement HCP RGPH 2024&#xa;• Voronoï zone_secours + distance_secours_m&#xa;• Rattachement commune_id (maille, POI, secours)" vertex="1">
+          <mxGeometry height="115" width="330" x="755" y="275" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="db1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#059669;strokeWidth=2;" target="db2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="db2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#059669;strokeWidth=2;" target="db3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
