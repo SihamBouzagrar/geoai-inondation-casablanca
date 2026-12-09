@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Recommandations inondation — Casablanca-Settat (démo Q4)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    Démo autonome de la couche de recommandations (Question 4).
+    Lancer depuis la racine du dépôt :  python -m http.server 8000
+    puis ouvrir http://localhost:8000/webmap/demo_recommandations.html
+    (un serveur est nécessaire : les navigateurs bloquent fetch() en file://)
+  -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="recommandations.css">
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="recommandations.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    #app { display: flex; height: 100%; }
+    #panneau-reco { width: 380px; flex: none; }
+    #carte { flex: 1; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <aside id="panneau-reco"></aside>
+    <div id="carte"></div>
+  </div>
+  <script>
+    const map = new maplibregl.Map({
+      container: 'carte',
+      style: {
+        version: 8,
+        sources: {
+          osm: {
+            type: 'raster', tileSize: 256,
+            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+            attribution: '© contributeurs OpenStreetMap'
+          }
+        },
+        layers: [{ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-saturation': -0.6 } }]
+      },
+      center: [-7.55, 33.45],
+      zoom: 9
+    });
+    map.addControl(new maplibregl.NavigationControl(), 'top-right');
+    map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
+    map.on('load', () => {
+      ajouterRecommandations(map, {
+        donnees: '../donnees_traitees/recommandations/',
+        panneau: document.getElementById('panneau-reco')
+      }).catch((err) => {
+        document.getElementById('panneau-reco').innerHTML =
+          '<p style="padding:16px;color:#c0392b">' + err.message +
+          '<br>Lancez d\'abord <code>python scripts/06_recommandations.py</code>, puis servez le dépôt avec <code>python -m http.server</code>.</p>';
+      });
+    });
+  </script>
+</body>
+</html>

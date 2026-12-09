@@ -1,0 +1,52 @@
+/* Styles du panneau de recommandations (Question 4) — à inclure dans la webmap */
+.reco-panneau {
+  overflow-y: auto;
+  background: #fafafa;
+  border-right: 1px solid #ddd;
+  padding: 14px 14px 24px;
+  box-sizing: border-box;
+  font-size: 13px;
+  color: #222;
+}
+.reco-panneau h2 { font-size: 17px; margin: 0 0 6px; }
+.reco-intro { color: #555; margin: 0 0 12px; line-height: 1.4; }
+
+.reco-carte {
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-left: 5px solid #999;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.reco-entete { display: flex; gap: 8px; align-items: flex-start; }
+.reco-rang {
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 12px;
+}
+.reco-titre { font-weight: 600; line-height: 1.3; }
+.reco-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
+.reco-horizon { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: #eee; font-weight: 600; }
+.reco-horizon.h-immediat { background: #fdecea; color: #a93226; }
+.reco-horizon.h-court    { background: #fef5e7; color: #a04000; }
+.reco-horizon.h-moyen    { background: #eaf2f8; color: #1f3a93; }
+.reco-horizon.h-long     { background: #e8f6f3; color: #0e6655; }
+.reco-cible { color: #666; font-size: 12px; }
+.reco-indicateur { margin: 4px 0 6px; }
+.reco-carte details summary { cursor: pointer; color: #1f3a93; margin: 4px 0; }
+.reco-carte details p { margin: 6px 0; line-height: 1.45; }
+.reco-limites { color: #666; font-size: 12px; }
+.reco-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.reco-actions button {
+  border: 1px solid #ccc; background: #fff; border-radius: 4px; padding: 3px 10px; cursor: pointer;
+}
+.reco-actions button:hover { background: #f0f0f0; }
+
+.reco-popup { font-size: 12px; }
+.reco-popup-code {
+  display: inline-block; color: #fff; font-weight: 700; font-size: 11px;
+  padding: 1px 6px; border-radius: 3px; margin-bottom: 4px;
+}
+.reco-popup table { border-collapse: collapse; margin-top: 4px; }
+.reco-popup th { text-align: left; color: #666; font-weight: 500; padding: 1px 8px 1px 0; vertical-align: top; }
+.reco-popup td { padding: 1px 0; }
