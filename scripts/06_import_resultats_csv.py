@@ -4,7 +4,7 @@
 3. Calcul de priorite_commune.bati_expose_m2 par jointure spatiale (bati ∩ mailles classe >= 3)
 """
 # 3. Import des variables, AHP et clustering (+ bati_expose_m2)
-#python .\scripts\07_import_resultats_csv.py
+#python .\scripts\06_import_resultats_csv.py
 
 import csv
 import getpass

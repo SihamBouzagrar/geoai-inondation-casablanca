@@ -5,7 +5,7 @@
 4. Contrôle qualité final
   """          
 # 2. Enrichissement Q2 : HCP, commune_id, zone_secours, v_maille_risque
-# python .\scripts\07_enrichissement_Q2.py
+# python .\scripts\06_enrichissement_Q2.py
 
 
 import difflib
