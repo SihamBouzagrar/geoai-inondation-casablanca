@@ -184,6 +184,5 @@ docker compose -f services/docker-compose.yml up -d
 
 ## 6. Limites Connues & Points à Finaliser avant Soutenance
 
-1. **Bug de chemin SQL dans `06_enrichissement_Q2.py` (ligne 25) :** la variable `SQL_SPATIAL` pointe vers `scripts/07_jointures_spatiales.sql` alors que le fichier présent dans le dépôt est `scripts/06_jointures_spatiales.sql`.
-2. **Intégration des recommandations dans la WebMap principale :** `webmap/recommandations.js` et `recommandations.css` sont actuellement branchés dans `webmap/demo_recommandations.html` et restent à intégrer directement dans `webmap/index.html`.
+1. **Intégration des recommandations dans la WebMap principale :** `webmap/recommandations.js` et `recommandations.css` sont actuellement branchés dans `webmap/demo_recommandations.html` et restent à intégrer directement dans `webmap/index.html`.
 3. **Orchestrateur unique (Question 5) :** les scripts `01` à `06` sont chacun rejouables individuellement, mais un script maître unique (ex. `run_pipeline.py`) reste à ajouter pour enchaîner toute la chaîne en une seule commande.
