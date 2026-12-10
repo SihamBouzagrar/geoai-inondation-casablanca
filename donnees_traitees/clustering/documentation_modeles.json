@@ -1,7 +1,7 @@
 {
   "algorithmes": {
     "baseline": "K-Means (n_init=10, init k-means++)",
-    "modele": "GMM covariance 'full', n_init=3, k=5"
+    "modele": "GMM covariance 'full', n_init=3, k=4"
   },
   "entrees": "variables normalisées (orientées risque) × √poids AHP",
   "k": {
@@ -18,11 +18,11 @@
       8
     ],
     "votes": {
-      "coude_icl": 5,
-      "coude_loglik_val": 5,
-      "coude_eta2_ahp": 5
+      "coude_icl": 4,
+      "coude_loglik_val": 4,
+      "coude_eta2_ahp": 4
     },
-    "retenu": 5,
+    "retenu": 4,
     "validation": "CV spatiale 3 plis sur le train"
   },
   "decoupage": "spatial (blocs de 5000 m)",
